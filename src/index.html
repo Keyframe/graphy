@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Graphy - 3D Parametric Function Visualizer</title>
+    <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+    <div id="canvas-container"></div>
+    
+    <div id="controls">
+        <h2>🎯 3D Parametric Visualizer</h2>
+        
+        <div class="control-group-compact">
+            <label>Example Curves:</label>
+            <select id="curvePresets">
+                <option value="custom">Custom</option>
+                <option value="sphericalHelix" selected>Spherical Helix (Default)</option>
+                <option value="lissajous">Lissajous Curve</option>
+                <option value="figure8">Figure-8</option>
+                <option value="torusKnot">Torus Knot</option>
+                <option value="spiral">Spiral</option>
+                <option value="trefoil">Trefoil Knot</option>
+                <option value="viviani">Viviani's Curve</option>
+                <option value="butterfly">Butterfly Curve</option>
+            </select>
+        </div>
+        
+        <div class="function-group">
+            <h3>X Coordinate Function</h3>
+            <input type="text" id="xFunc" class="function-input" 
+                   value="5 * Math.cos(Math.PI*t/2) * Math.sin(0.02 * Math.PI*t)"
+                   placeholder="Enter X(t) function">
+        </div>
+        
+        <div class="function-group">
+            <h3>Y Coordinate Function</h3>
+            <input type="text" id="yFunc" class="function-input" 
+                   value="5 * Math.sin(Math.PI*t/2) * Math.sin(0.02 * Math.PI*t)"
+                   placeholder="Enter Y(t) function">
+        </div>
+        
+        <div class="function-group">
+            <h3>Z Coordinate Function</h3>
+            <input type="text" id="zFunc" class="function-input" 
+                   value="5 * Math.cos(0.02 * Math.PI*t)"
+                   placeholder="Enter Z(t) function">
+        </div>
+        
+        <div class="control-group-compact">
+            <label>Animation Speed: <span id="speedValue" class="value-display">1.0</span></label>
+            <input type="range" id="animSpeed" min="0" max="5" step="0.1" value="1">
+        </div>
+        
+        <div class="control-group-compact">
+            <label>Trail Length: <span id="trailValue" class="value-display">1000</span></label>
+            <input type="range" id="trailLength" min="10" max="5000" step="10" value="1000">
+        </div>
+        
+        <div class="control-group-compact">
+            <label>Trail Style:</label>
+            <select id="trailStyle">
+                <option value="tube">Tube</option>
+                <option value="line">Line</option>
+                <option value="ribbon">Ribbon</option>
+                <option value="dots">Dots</option>
+            </select>
+        </div>
+        
+        <div class="control-group-compact">
+            <label>Thickness: <span id="thicknessValue" class="value-display">0.1</span> | Taper: <span id="taperValue" class="value-display">0.60</span></label>
+            <input type="range" id="trailThickness" min="0.01" max="0.5" step="0.01" value="0.1">
+            <input type="range" id="trailTaper" min="0" max="1" step="0.05" value="0.60">
+        </div>
+        
+        <div class="checkbox-grid">
+            <label class="checkbox-item"><input type="checkbox" id="showGrid" checked> Grid</label>
+            <label class="checkbox-item"><input type="checkbox" id="showAxes" checked> Axes</label>
+            <label class="checkbox-item"><input type="checkbox" id="showSphere" checked> Sphere</label>
+            <label class="checkbox-item"><input type="checkbox" id="showInfo" checked> Info</label>
+            <label class="checkbox-item"><input type="checkbox" id="autoRotate"> Auto Rotate</label>
+            <label class="checkbox-item"><input type="checkbox" id="showGhost"> Ghost Path</label>
+            <label class="checkbox-item"><input type="checkbox" id="crtEffect"> CRT Effect</label>
+        </div>
+        
+        <div class="button-group">
+            <button id="resetBtn">Reset</button>
+            <button id="pauseBtn">Pause</button>
+            <button id="clearBtn">Clear</button>
+            <button id="helpBtn">Help</button>
+        </div>
+        
+        <div class="button-group">
+            <button id="view3d">3/4</button>
+            <button id="viewFront">Front</button>
+            <button id="viewTop">Top</button>
+            <button id="viewSide">Side</button>
+        </div>
+    </div>
+    
+    <div class="camera-info" id="cameraInfo">
+        LMB: Rotate | MMB: Pan | RMB/Scroll: Zoom
+    </div>
+    
+    <div id="info">
+        <div>FPS: <span id="fps" class="value-display">60</span></div>
+        <div>t: <span id="tValue" class="value-display">0.00</span></div>
+        <div>Position: (<span id="posX" class="value-display">0</span>, <span id="posY" class="value-display">0</span>, <span id="posZ" class="value-display">0</span>)</div>
+        <div>Camera: (<span id="camX" class="value-display">0</span>, <span id="camY" class="value-display">0</span>, <span id="camZ" class="value-display">0</span>)</div>
+        <div>Trail Points: <span id="trailPoints" class="value-display">0</span></div>
+    </div>
+    
+    <div id="helpModal">
+        <div id="helpContent">
+            <span class="close-help" id="closeHelp">&times;</span>
+            <h3>🎮 Navigation Controls</h3>
+            <div class="help-section">
+                • <span class="help-key">Left Mouse Button:</span> Tumble (rotate view)<br>
+                • <span class="help-key">Middle Mouse Button:</span> Track (pan view)<br>
+                • <span class="help-key">Right Mouse Button:</span> Dolly (zoom in/out)<br>
+                • <span class="help-key">Scroll Wheel:</span> Zoom in/out
+            </div>
+            
+            <h3>📐 Preset Curves</h3>
+            <div class="help-section">
+                Use the dropdown menu to load these preset curves:
+            </div>
+            <div class="help-example">
+                <strong>Spherical Helix:</strong> A helix wrapped around a sphere that expands and contracts<br>
+                <strong>Lissajous Curve:</strong> Classic parametric curve with frequency ratios<br>
+                <strong>Figure-8:</strong> Simple infinity shape in 3D<br>
+                <strong>Torus Knot:</strong> Curve that winds around a torus<br>
+                <strong>Spiral:</strong> Simple ascending spiral<br>
+                <strong>Trefoil Knot:</strong> Three-lobed knot<br>
+                <strong>Viviani's Curve:</strong> Intersection of sphere and cylinder<br>
+                <strong>Butterfly Curve:</strong> Beautiful butterfly-shaped pattern
+            </div>
+            
+            <h3>🔧 Available Math Functions</h3>
+            <div class="help-section">
+                Math.sin, Math.cos, Math.tan, Math.exp, Math.log, Math.sqrt, Math.pow, Math.abs, Math.PI, Math.E<br>
+                <br>
+                Empty function fields are treated as 0.
+            </div>
+            
+            <h3>🎨 Features</h3>
+            <div class="help-section">
+                • <span class="help-key">Ghost Path:</span> Shows a faint preview of one complete cycle<br>
+                • <span class="help-key">Trail Styles:</span> Line, Tube, Ribbon, or Dots visualization<br>
+                • <span class="help-key">Taper:</span> Makes trail thinner toward the tail (0 = no taper, 1 = maximum)<br>
+                • <span class="help-key">Info Box:</span> Toggle FPS and position display
+            </div>
+            
+            <h3>💡 Tips</h3>
+            <div class="help-section">
+                • Use parentheses to ensure correct order of operations<br>
+                • Keep trail length lower for better performance with Tube/Dots styles<br>
+                • Ghost path helps visualize the complete pattern<br>
+                • The coordinate system is right-handed with Y pointing up
+            </div>
+        </div>
+    </div>
+    
+    <!-- CRT Effect Overlay -->
+    <div id="crt-overlay"></div>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="./script.js"></script>
+</body>
+</html>
